@@ -10,3 +10,21 @@ Changes:
 
 GitHub:
 Replace/upload index.html, manifest.json, service-worker.js, and icons folder.
+
+## Android APK (android/ folder)
+Copy of the iPhone "حاسبة الهاند" layout. Built by GitHub Actions; download `HendCalculator.apk` from Releases.
+
+Scoring:
+| Type | Value | Winner |
+|---|---|---|
+| هند | 200 | −60 |
+| جوكر / كلر | 400 | −120 |
+| جوكر كلر | 800 | −240 |
+| جوكرين كلر | 1200 | −360 |
+| جوكرين حكم | 1600 | −480 |
+| تخليصة | 100 | −30 |
+
+- Winner gets −30% of the value. Other players pay the full value.
+- A player who laid down (نزول) pays cards-in-hand × (value ÷ 100).
+- Win from another player's card: that player pays +50.
+- 9 rounds. Lowest total wins.

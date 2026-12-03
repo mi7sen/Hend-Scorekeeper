@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>حاسبة الهند</title>
+<style>
+:root{--bg:#f7f1f4;--line:#c9c2c8;--blue:#2f86e6;--blue2:#d6e2f5;--hl:#d3e1f7;--green:#3a9a3a;--red:#d43a3a;--text:#222;--muted:#8a8a8a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif}
+body{padding:14px 12px 90px;min-height:100vh;user-select:none}
+button{font-family:inherit}
+.names,.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.name{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:11px 2px;font-size:16px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px}
+td{direction:ltr;text-align:center;font-size:20px;padding:6px 2px;height:38px}
+td.win{font-weight:700}
+td.pen{background:var(--hl)}
+td.down{text-decoration:underline dotted #999;text-underline-offset:4px}
+tr.sep td{border-bottom:1.5px dashed #555}
+tr.cur td{background:#ddd5d9;height:30px;font-size:14px;color:#555}
+tr.cur td:first-child{border-radius:0 6px 6px 0}tr.cur td:last-child{border-radius:6px 0 0 6px}
+tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
+.g{color:var(--green)}.r{color:var(--red)}
+.rbar{display:grid;grid-template-columns:repeat(9,1fr);background:var(--blue2);border:1.5px solid #9fb6d8;border-radius:9px;margin-top:12px;overflow:hidden;direction:ltr}
+.rbar button{background:none;border:0;border-left:1px solid #b6c6de;padding:10px 0;font-size:17px;color:#333}
+.rbar button:first-child{border-left:0}
+.rbar button.on{background:#fff;border-radius:7px;box-shadow:0 0 0 1.5px #9fb6d8}
+.rbar button.done{color:#7a8ca8}
+.down-btns{margin-top:10px}
+.down-btns button{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 2px;font-size:14px;color:#999}
+.down-btns button.has{color:var(--blue);border-color:var(--blue);font-weight:700}
+.types{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.types button{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:8px 1px;font-size:14px;line-height:1.5;color:#333;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.types button span{font-size:14px;color:#444}
+.types button:active,.name:active,.blue:active{opacity:.6}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}
+.blue{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:11px 6px;font-size:17px;font-weight:600}
+.wide{display:block;width:92%;margin:12px auto 0}
+.home{position:fixed;bottom:18px;right:22px;width:46px;height:46px;border-radius:12px;border:0;background:none}
+.home svg{width:38px;height:38px;fill:var(--blue)}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin-top:10px;min-height:18px}
+.bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.bg.show{display:flex}
+.box{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:420px;max-height:85vh;overflow:auto}
+.box h3{margin:0 0 12px;font-size:19px;text-align:center}
+.box p{margin:6px 0 12px;color:#555;text-align:center}
+.box input{width:100%;font-size:22px;padding:10px;border:1.5px solid var(--line);border-radius:8px;text-align:center;margin-bottom:10px;font-family:inherit}
+.box .list button{display:block;width:100%;margin-top:8px}
+.ghost{background:#fff;color:#333;border:1.5px solid var(--line);border-radius:6px;padding:11px 6px;font-size:17px}
+.red{background:var(--red)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.log{border-bottom:1px solid #eee;padding:9px 0;font-size:15px}
+.log small{color:var(--muted);display:block}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:9px 16px;border-radius:20px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:.92}
+</style>
+</head>
+<body>
+<div class="names" id="names"></div>
+<table id="grid"></table>
+<div class="rbar" id="rbar"></div>
+<div class="grid4 down-btns" id="downs"></div>
+<div class="types" id="types"></div>
+<div class="row3">
+  <button class="blue" onclick="newGame()">قيم جديد</button>
+  <button class="blue" onclick="clearRound()">مسح الجولة</button>
+</div>
+<button class="blue wide" onclick="showLog()">سجل الفائزين</button>
+<div class="hint" id="hint"></div>
+<button class="home" onclick="showSetup()" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button>
+
+<div class="bg" id="modal"><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TYPES=[
+  {n:"هند",v:200},
+  {n:"جوكر / كلر",v:400},
+  {n:"جوكر كلر",v:800},
+  {n:"جوكرين كلر",v:1200},
+  {n:"جوكرين حكم",v:1600},
+  {n:"تخليصة",v:100}
+];
+const ROUNDS=9, PENALTY=50, KEY="hend-calc-v1";
+let S;
+
+function fresh(names){
+  return {id:Date.now(),players:names||["لاعب ١","لاعب ٢","لاعب ٣","لاعب ٤"],rounds:Array(ROUNDS).fill(null),
+    cur:0,sel:-1,down:[null,null,null,null],log:(S&&S.log)||[],logged:false};
+}
+function load(){
+  try{const t=localStorage.getItem(KEY);if(t){S=JSON.parse(t);if(!S.rounds||S.rounds.length!==ROUNDS)throw 0;return}}catch(e){}
+  S=fresh();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function totals(){
+  const t=[0,0,0,0];
+  S.rounds.forEach(r=>{if(r)r.s.forEach((x,i)=>t[i]+=x)});
+  return t;
+}
+function played(){return S.rounds.filter(Boolean).length}
+function firstEmpty(){const i=S.rounds.findIndex(r=>!r);return i<0?ROUNDS:i}
+function fmt(n){return Math.round(n*10)/10}
+
+// Scoring: winner gets -30% of the type value.
+// Others pay the full value. A player who laid down pays (cards in hand) x (value/100).
+// The player whose card was used to win pays an extra +50.
+function score(w,v,p,down){
+  const m=v/100;
+  return [0,1,2,3].map(i=>{
+    if(i===w)return -0.3*v;
+    let s=(down[i]!=null)?down[i]*m:v;
+    if(i===p)s+=PENALTY;
+    return s;
+  });
+}
+
+function render(){
+  // names
+  document.getElementById("names").innerHTML=S.players.map((p,i)=>
+    `<button class="name${S.sel===i?" sel":""}" onclick="pickWinner(${i})">${esc(p)}</button>`).join("");
+  // grid
+  const t=totals(), n=played();
+  let h="";
+  S.rounds.forEach((r,ri)=>{
+    if(r){
+      const sep=(ri%3===2 && ri<ROUNDS-1 && S.rounds[ri+1])?" sep":"";
+      h+=`<tr class="${sep}">`+r.s.map((x,i)=>{
+        let c=[];if(i===r.w)c.push("win");if(i===r.p)c.push("pen");if(r.d&&r.d[i]!=null)c.push("down");
+        return `<td class="${c.join(" ")}" onclick="editCell(${ri},${i})">${fmt(x)}</td>`}).join("")+"</tr>";
+    }
+    if(ri===S.cur && S.cur<ROUNDS){
+      h+=`<tr class="cur">`+[0,1,2,3].map(i=>`<td>${S.down[i]!=null?"نزل "+S.down[i]:(r?"تعديل":"")}</td>`).join("")+"</tr>";
+    }
+  });
+  if(n){
+    const mn=Math.min(...t),mx=Math.max(...t);
+    h+=`<tr class="tot">`+t.map(x=>`<td class="${x===mn?"g":(x===mx?"r":"")}">${fmt(x)}</td>`).join("")+"</tr>";
+  }
+  document.getElementById("grid").innerHTML=h;
+  // round bar
+  const fe=firstEmpty();
+  document.getElementById("rbar").innerHTML=Array.from({length:ROUNDS},(_,i)=>
+    `<button class="${i===S.cur?"on":""}${S.rounds[i]&&i!==S.cur?" done":""}" onclick="goRound(${i})">${i+1}</button>`).join("");
+  // down buttons
+  document.getElementById("downs").innerHTML=[0,1,2,3].map(i=>
+    `<button class="${S.down[i]!=null?"has":""}" onclick="askDown(${i})">${S.down[i]!=null?"نزل: "+S.down[i]:"نزول / تعديل"}</button>`).join("");
+  // types
+  document.getElementById("types").innerHTML=TYPES.map((t,k)=>
+    `<button onclick="pickType(${k})">${t.n}<span>(${t.v})</span></button>`).join("");
+  hint(S.cur>=ROUNDS?"انتهت اللعبة — اضغط قيم جديد":(S.sel<0?"اختر الفائز ثم نوع الهند":"الفائز: "+S.players[S.sel]+" — اختر نوع الهند"));
+  save();
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function hint(t){document.getElementById("hint").textContent=t}
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1600)}
+
+function pickWinner(i){
+  if(S.cur>=ROUNDS){toast("انتهت اللعبة");return}
+  S.sel=(S.sel===i)?-1:i;render();
+}
+function pickType(k){
+  if(S.cur>=ROUNDS){toast("انتهت اللعبة");return}
+  if(S.sel<0){toast("اختر الفائز أولاً");return}
+  const w=S.sel,others=[0,1,2,3].filter(i=>i!==w);
+  modal(`<h3>${TYPES[k].n} (${TYPES[k].v})</h3><p>الفوز من وين؟</p><div class="list">
+    <button class="blue" onclick="commit(${k},-1)">من السحبة</button>
+    ${others.map(i=>`<button class="ghost" onclick="commit(${k},${i})">من ${esc(S.players[i])} (+${PENALTY})</button>`).join("")}
+    <button class="ghost" onclick="closeM()">إلغاء</button></div>`);
+}
+function commit(k,p){
+  const v=TYPES[k].v,w=S.sel,d=S.down.slice();
+  d[w]=null;
+  S.rounds[S.cur]={w,v,p,d,s:score(w,v,p,d)};
+  S.sel=-1;S.down=[null,null,null,null];
+  S.cur=firstEmpty();
+  closeM();
+  if(S.cur>=ROUNDS)finish();
+  render();
+}
+function finish(){
+  const t=totals(),mn=Math.min(...t);
+  const ws=S.players.filter((_,i)=>t[i]===mn);
+  const entry={id:S.id,date:new Date().toLocaleDateString("ar-KW"),players:S.players.slice(),totals:t,winners:ws};
+  const j=S.log.findIndex(e=>e.id===S.id);
+  if(j>=0)S.log[j]=entry;else S.log.unshift(entry);
+  modal(`<h3>🏆 الفائز</h3><p style="font-size:24px;color:var(--green);font-weight:700">${ws.map(esc).join(" و ")}</p>
+    <p>${S.players.map((p,i)=>esc(p)+": <bdi dir=ltr>"+fmt(t[i])+"</bdi>").join("<br>")}</p>
+    <button class="blue wide" onclick="closeM()">تم</button>`);
+}
+function askDown(i){
+  if(S.cur>=ROUNDS){toast("انتهت اللعبة");return}
+  modal(`<h3>نزول ${esc(S.players[i])}</h3><p>اكتب قيمة الورق اللي في يده</p>
+    <input id="inp" type="number" inputmode="numeric" value="${S.down[i]??""}">
+    <div class="btns"><button class="blue" onclick="setDown(${i})">حفظ</button><button class="ghost" onclick="S.down[${i}]=null;closeM();render()">إلغاء النزول</button></div>`);
+  focusInp();
+}
+function setDown(i){
+  const v=parseFloat(document.getElementById("inp").value);
+  S.down[i]=isNaN(v)?null:v;closeM();render();
+}
+function editCell(ri,i){
+  const r=S.rounds[ri];
+  modal(`<h3>تعديل — جولة ${ri+1}</h3><p>${esc(S.players[i])}</p>
+    <input id="inp" type="number" inputmode="decimal" value="${fmt(r.s[i])}">
+    <div class="btns"><button class="blue" onclick="setCell(${ri},${i})">حفظ</button><button class="ghost" onclick="closeM()">إلغاء</button></div>`);
+  focusInp();
+}
+function setCell(ri,i){
+  const v=parseFloat(document.getElementById("inp").value);
+  if(!isNaN(v)){S.rounds[ri].s[i]=v;if(firstEmpty()>=ROUNDS)finishSilent();}
+  closeM();render();
+}
+function finishSilent(){
+  const t=totals(),mn=Math.min(...t),j=S.log.findIndex(e=>e.id===S.id);
+  if(j>=0){S.log[j].totals=t;S.log[j].winners=S.players.filter((_,i)=>t[i]===mn)}
+}
+function goRound(i){
+  if(i>firstEmpty()){toast("كمّل الجولة "+(firstEmpty()+1)+" أول");return}
+  if(i>=ROUNDS)return;
+  S.cur=i;S.sel=-1;
+  const r=S.rounds[i];
+  S.down=r&&r.d?r.d.slice():[null,null,null,null];
+  render();
+  if(r)toast("جولة "+(i+1)+": سجّلها من جديد للتعديل");
+}
+function clearRound(){
+  const i=S.cur<ROUNDS?S.cur:ROUNDS-1;
+  confirmM(`مسح الجولة ${i+1}؟`,()=>{
+    S.rounds[i]=null;S.down=[null,null,null,null];S.sel=-1;
+    // keep rounds contiguous: shift later rounds up
+    const kept=S.rounds.filter(Boolean);S.rounds=kept.concat(Array(ROUNDS-kept.length).fill(null));
+    S.cur=firstEmpty();render();
+  });
+}
+function newGame(){
+  confirmM("بدء قيم جديد؟ النتائج الحالية بتنمسح.",()=>{
+    const log=S.log;S=fresh(S.players);S.log=log;render();
+  });
+}
+function showSetup(){
+  modal(`<h3>أسماء اللاعبين</h3>${S.players.map((p,i)=>`<input id="n${i}" value="${esc(p)}" style="font-size:18px">`).join("")}
+    <div class="btns"><button class="blue" onclick="saveNames()">حفظ</button><button class="ghost" onclick="closeM()">إلغاء</button></div>`);
+}
+function saveNames(){
+  S.players=S.players.map((p,i)=>(document.getElementById("n"+i).value.trim()||p));closeM();render();
+}
+function showLog(){
+  const rows=S.log.length?S.log.map(e=>`<div class="log"><b>🏆 ${e.winners.map(esc).join(" و ")}</b>
+    <small>${e.date} — ${e.players.map((p,i)=>esc(p)+" <bdi dir=ltr>"+fmt(e.totals[i])+"</bdi>").join(" · ")}</small></div>`).join(""):"<p>ما في نتائج للحين</p>";
+  modal(`<h3>سجل الفائزين</h3>${rows}<div class="btns">
+    <button class="blue" onclick="closeM()">إغلاق</button>
+    <button class="ghost" onclick="confirmM('مسح السجل كامل؟',()=>{S.log=[];render()})">مسح السجل</button></div>`);
+}
+function modal(h){document.getElementById("box").innerHTML=h;document.getElementById("modal").classList.add("show")}
+function closeM(){document.getElementById("modal").classList.remove("show")}
+function focusInp(){setTimeout(()=>{const e=document.getElementById("inp");if(e){e.focus();e.select()}},50)}
+let _cb=null;
+function confirmM(t,cb){_cb=cb;modal(`<h3>${t}</h3><div class="btns"><button class="blue red" onclick="closeM();_cb&&_cb()">نعم</button><button class="ghost" onclick="closeM()">لا</button></div>`)}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeM()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("#box .btns .blue");if(b&&document.getElementById("modal").classList.contains("show"))b.click()}});
+// Android back button closes the dialog first
+window.onBack=function(){const m=document.getElementById("modal");if(m.classList.contains("show")){closeM();return true}return false};
+
+load();render();
+</script>
+</body>
+</html>
