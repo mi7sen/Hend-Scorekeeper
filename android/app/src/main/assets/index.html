@@ -20,7 +20,8 @@ td.pen{background:var(--hl)}
 td.down{text-decoration:underline dotted #999;text-underline-offset:4px}
 tr.sep td{border-bottom:1.5px dashed #555}
 tr.cur td{background:#ddd5d9;height:30px;font-size:14px;color:#555}
-tr.cur td:first-child{border-radius:0 6px 6px 0}tr.cur td:last-child{border-radius:6px 0 0 6px}
+tr.cur td:first-child{border-start-start-radius:6px;border-end-start-radius:6px}tr.cur td:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
+html[lang=en] .types button{font-size:12.5px;word-break:break-word}
 tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
 .g{color:var(--green)}.r{color:var(--red)}
 .rbar{display:grid;grid-template-columns:repeat(9,1fr);background:var(--blue2);border:1.5px solid #9fb6d8;border-radius:9px;margin-top:12px;overflow:hidden;direction:ltr}
@@ -39,6 +40,9 @@ tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
 .blue{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:11px 6px;font-size:17px;font-weight:600}
 .wide{display:block;width:92%;margin:12px auto 0}
 .home{position:fixed;bottom:18px;right:22px;width:46px;height:46px;border-radius:12px;border:0;background:none}
+.lang{position:fixed;bottom:22px;left:22px;background:#fff;border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:6px 12px;font-size:16px;font-weight:700}
+.foot{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#5a6a8a;font-size:15px;font-weight:600;direction:ltr;letter-spacing:.5px}
+.foot img{width:34px;height:34px;border-radius:8px}
 .home svg{width:38px;height:38px;fill:var(--blue)}
 .hint{text-align:center;color:var(--muted);font-size:13px;margin-top:10px;min-height:18px}
 .bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
@@ -64,30 +68,49 @@ tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
 <div class="grid4 down-btns" id="downs"></div>
 <div class="types" id="types"></div>
 <div class="row3">
-  <button class="blue" onclick="newGame()">قيم جديد</button>
-  <button class="blue" onclick="clearRound()">مسح الجولة</button>
+  <button class="blue" id="bNew" onclick="newGame()"></button>
+  <button class="blue" id="bClr" onclick="clearRound()"></button>
 </div>
-<button class="blue wide" onclick="showLog()">سجل الفائزين</button>
+<button class="blue wide" id="bLog" onclick="showLog()"></button>
 <div class="hint" id="hint"></div>
-<button class="home" onclick="showSetup()" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button>
+<button class="home" onclick="showSetup()" aria-label="settings"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button>
 
+<button class="lang" id="bLang" onclick="toggleLang()"></button>
+<div class="foot"><img src="logo.png" alt="">mi7sen</div>
 <div class="bg" id="modal"><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const TYPES=[
-  {n:"هند",v:200},
-  {n:"جوكر / كلر",v:400},
-  {n:"جوكر كلر",v:800},
-  {n:"جوكرين كلر",v:1200},
-  {n:"جوكرين حكم",v:1600},
-  {n:"تخليصة",v:100}
+  {ar:"هند",en:"Hend",v:200},
+  {ar:"جوكر / كلر",en:"Joker / Color",v:400},
+  {ar:"جوكر كلر",en:"Joker Color",v:800},
+  {ar:"جوكرين كلر",en:"2 Jokers Color",v:1200},
+  {ar:"جوكرين حكم",en:"2 Jokers Hukm",v:1600},
+  {ar:"تخليصة",en:"Takhleesa",v:100}
 ];
+const L={
+ar:{newG:"قيم جديد",clr:"مسح الجولة",log:"سجل الفائزين",lang:"EN",downBtn:"نزول / تعديل",down:"نزل",edit:"تعديل",
+ over:"انتهت اللعبة — اضغط قيم جديد",pickW:"اختر الفائز ثم نوع الهند",winner:"الفائز",pickT:"اختر نوع الهند",ended:"انتهت اللعبة",
+ first:"اختر الفائز أولاً",from:"الفوز من وين؟",draw:"من السحبة",fromP:"من",cancel:"إلغاء",done:"تم",downOf:"نزول",
+ hand:"اكتب قيمة الورق اللي في يده",save:"حفظ",undown:"إلغاء النزول",round:"جولة",finishFirst:"كمّل الجولة {n} أول",
+ redo:"سجّلها من جديد للتعديل",clrQ:"مسح الجولة {n}؟",newQ:"بدء قيم جديد؟ النتائج الحالية بتنمسح.",names:"أسماء اللاعبين",
+ noLog:"ما في نتائج للحين",clrLog:"مسح السجل",clrLogQ:"مسح السجل كامل؟",close:"إغلاق",yes:"نعم",no:"لا",and:" و ",
+ p:["لاعب ١","لاعب ٢","لاعب ٣","لاعب ٤"]},
+en:{newG:"New game",clr:"Clear round",log:"Winners log",lang:"ع",downBtn:"Down / Edit",down:"Down",edit:"Edit",
+ over:"Game over — tap New game",pickW:"Pick the winner, then the hend type",winner:"Winner",pickT:"pick the hend type",ended:"Game over",
+ first:"Pick the winner first",from:"Where did the win come from?",draw:"From the draw",fromP:"From",cancel:"Cancel",done:"Done",downOf:"Down:",
+ hand:"Enter the value of the cards in hand",save:"Save",undown:"Remove down",round:"Round",finishFirst:"Finish round {n} first",
+ redo:"record it again to change it",clrQ:"Clear round {n}?",newQ:"Start a new game? Current scores will be cleared.",names:"Player names",
+ noLog:"No results yet",clrLog:"Clear log",clrLogQ:"Clear the whole log?",close:"Close",yes:"Yes",no:"No",and:" & ",
+ p:["Player 1","Player 2","Player 3","Player 4"]}};
+function T(k,n){return String(L[S.lang||"ar"][k]).replace("{n}",n)}
+function tn(k){return TYPES[k][S.lang||"ar"]}
 const ROUNDS=9, PENALTY=50, KEY="hend-calc-v1";
 let S;
 
 function fresh(names){
-  return {id:Date.now(),players:names||["لاعب ١","لاعب ٢","لاعب ٣","لاعب ٤"],rounds:Array(ROUNDS).fill(null),
+  return {id:Date.now(),players:names||["لاعب ١","لاعب ٢","لاعب ٣","لاعب ٤"],lang:(S&&S.lang)||"ar",rounds:Array(ROUNDS).fill(null),
     cur:0,sel:-1,down:[null,null,null,null],log:(S&&S.log)||[],logged:false};
 }
 function load(){
@@ -119,6 +142,8 @@ function score(w,v,p,down){
 }
 
 function render(){
+  const lg=S.lang||"ar";document.documentElement.lang=lg;document.documentElement.dir=lg==="ar"?"rtl":"ltr";
+  bNew.textContent=T("newG");bClr.textContent=T("clr");bLog.textContent=T("log");bLang.textContent=T("lang");
   // names
   document.getElementById("names").innerHTML=S.players.map((p,i)=>
     `<button class="name${S.sel===i?" sel":""}" onclick="pickWinner(${i})">${esc(p)}</button>`).join("");
@@ -133,7 +158,7 @@ function render(){
         return `<td class="${c.join(" ")}" onclick="editCell(${ri},${i})">${fmt(x)}</td>`}).join("")+"</tr>";
     }
     if(ri===S.cur && S.cur<ROUNDS){
-      h+=`<tr class="cur">`+[0,1,2,3].map(i=>`<td>${S.down[i]!=null?"نزل "+S.down[i]:(r?"تعديل":"")}</td>`).join("")+"</tr>";
+      h+=`<tr class="cur">`+[0,1,2,3].map(i=>`<td>${S.down[i]!=null?T("down")+" "+S.down[i]:(r?T("edit"):"")}</td>`).join("")+"</tr>";
     }
   });
   if(n){
@@ -147,29 +172,33 @@ function render(){
     `<button class="${i===S.cur?"on":""}${S.rounds[i]&&i!==S.cur?" done":""}" onclick="goRound(${i})">${i+1}</button>`).join("");
   // down buttons
   document.getElementById("downs").innerHTML=[0,1,2,3].map(i=>
-    `<button class="${S.down[i]!=null?"has":""}" onclick="askDown(${i})">${S.down[i]!=null?"نزل: "+S.down[i]:"نزول / تعديل"}</button>`).join("");
+    `<button class="${S.down[i]!=null?"has":""}" onclick="askDown(${i})">${S.down[i]!=null?T("down")+": "+S.down[i]:T("downBtn")}</button>`).join("");
   // types
   document.getElementById("types").innerHTML=TYPES.map((t,k)=>
-    `<button onclick="pickType(${k})">${t.n}<span>(${t.v})</span></button>`).join("");
-  hint(S.cur>=ROUNDS?"انتهت اللعبة — اضغط قيم جديد":(S.sel<0?"اختر الفائز ثم نوع الهند":"الفائز: "+S.players[S.sel]+" — اختر نوع الهند"));
+    `<button onclick="pickType(${k})">${tn(k)}<span>(${t.v})</span></button>`).join("");
+  hint(S.cur>=ROUNDS?T("over"):(S.sel<0?T("pickW"):T("winner")+": "+S.players[S.sel]+" — "+T("pickT")));
   save();
+}
+function toggleLang(){
+  const old=S.lang||"ar",nw=old==="ar"?"en":"ar";
+  S.players=S.players.map((p,i)=>p===L[old].p[i]?L[nw].p[i]:p);S.lang=nw;render();
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function hint(t){document.getElementById("hint").textContent=t}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1600)}
 
 function pickWinner(i){
-  if(S.cur>=ROUNDS){toast("انتهت اللعبة");return}
+  if(S.cur>=ROUNDS){toast(T("ended"));return}
   S.sel=(S.sel===i)?-1:i;render();
 }
 function pickType(k){
-  if(S.cur>=ROUNDS){toast("انتهت اللعبة");return}
-  if(S.sel<0){toast("اختر الفائز أولاً");return}
+  if(S.cur>=ROUNDS){toast(T("ended"));return}
+  if(S.sel<0){toast(T("first"));return}
   const w=S.sel,others=[0,1,2,3].filter(i=>i!==w);
-  modal(`<h3>${TYPES[k].n} (${TYPES[k].v})</h3><p>الفوز من وين؟</p><div class="list">
-    <button class="blue" onclick="commit(${k},-1)">من السحبة</button>
-    ${others.map(i=>`<button class="ghost" onclick="commit(${k},${i})">من ${esc(S.players[i])} (+${PENALTY})</button>`).join("")}
-    <button class="ghost" onclick="closeM()">إلغاء</button></div>`);
+  modal(`<h3>${tn(k)} (${TYPES[k].v})</h3><p>${T("from")}</p><div class="list">
+    <button class="blue" onclick="commit(${k},-1)">${T("draw")}</button>
+    ${others.map(i=>`<button class="ghost" onclick="commit(${k},${i})">${T("fromP")} ${esc(S.players[i])} (+${PENALTY})</button>`).join("")}
+    <button class="ghost" onclick="closeM()">${T("cancel")}</button></div>`);
 }
 function commit(k,p){
   const v=TYPES[k].v,w=S.sel,d=S.down.slice();
@@ -184,18 +213,18 @@ function commit(k,p){
 function finish(){
   const t=totals(),mn=Math.min(...t);
   const ws=S.players.filter((_,i)=>t[i]===mn);
-  const entry={id:S.id,date:new Date().toLocaleDateString("ar-KW"),players:S.players.slice(),totals:t,winners:ws};
+  const entry={id:S.id,date:new Date().toLocaleDateString(S.lang==="en"?"en-GB":"ar-KW"),players:S.players.slice(),totals:t,winners:ws};
   const j=S.log.findIndex(e=>e.id===S.id);
   if(j>=0)S.log[j]=entry;else S.log.unshift(entry);
-  modal(`<h3>🏆 الفائز</h3><p style="font-size:24px;color:var(--green);font-weight:700">${ws.map(esc).join(" و ")}</p>
+  modal(`<h3>🏆 ${T("winner")}</h3><p style="font-size:24px;color:var(--green);font-weight:700">${ws.map(esc).join(T("and"))}</p>
     <p>${S.players.map((p,i)=>esc(p)+": <bdi dir=ltr>"+fmt(t[i])+"</bdi>").join("<br>")}</p>
-    <button class="blue wide" onclick="closeM()">تم</button>`);
+    <button class="blue wide" onclick="closeM()">${T("done")}</button>`);
 }
 function askDown(i){
-  if(S.cur>=ROUNDS){toast("انتهت اللعبة");return}
-  modal(`<h3>نزول ${esc(S.players[i])}</h3><p>اكتب قيمة الورق اللي في يده</p>
+  if(S.cur>=ROUNDS){toast(T("ended"));return}
+  modal(`<h3>${T("downOf")} ${esc(S.players[i])}</h3><p>${T("hand")}</p>
     <input id="inp" type="number" inputmode="numeric" value="${S.down[i]??""}">
-    <div class="btns"><button class="blue" onclick="setDown(${i})">حفظ</button><button class="ghost" onclick="S.down[${i}]=null;closeM();render()">إلغاء النزول</button></div>`);
+    <div class="btns"><button class="blue" onclick="setDown(${i})">${T("save")}</button><button class="ghost" onclick="S.down[${i}]=null;closeM();render()">${T("undown")}</button></div>`);
   focusInp();
 }
 function setDown(i){
@@ -204,9 +233,9 @@ function setDown(i){
 }
 function editCell(ri,i){
   const r=S.rounds[ri];
-  modal(`<h3>تعديل — جولة ${ri+1}</h3><p>${esc(S.players[i])}</p>
+  modal(`<h3>${T("edit")} — ${T("round")} ${ri+1}</h3><p>${esc(S.players[i])}</p>
     <input id="inp" type="number" inputmode="decimal" value="${fmt(r.s[i])}">
-    <div class="btns"><button class="blue" onclick="setCell(${ri},${i})">حفظ</button><button class="ghost" onclick="closeM()">إلغاء</button></div>`);
+    <div class="btns"><button class="blue" onclick="setCell(${ri},${i})">${T("save")}</button><button class="ghost" onclick="closeM()">${T("cancel")}</button></div>`);
   focusInp();
 }
 function setCell(ri,i){
@@ -219,17 +248,17 @@ function finishSilent(){
   if(j>=0){S.log[j].totals=t;S.log[j].winners=S.players.filter((_,i)=>t[i]===mn)}
 }
 function goRound(i){
-  if(i>firstEmpty()){toast("كمّل الجولة "+(firstEmpty()+1)+" أول");return}
+  if(i>firstEmpty()){toast(T("finishFirst",firstEmpty()+1));return}
   if(i>=ROUNDS)return;
   S.cur=i;S.sel=-1;
   const r=S.rounds[i];
   S.down=r&&r.d?r.d.slice():[null,null,null,null];
   render();
-  if(r)toast("جولة "+(i+1)+": سجّلها من جديد للتعديل");
+  if(r)toast(T("round")+" "+(i+1)+": "+T("redo"));
 }
 function clearRound(){
   const i=S.cur<ROUNDS?S.cur:ROUNDS-1;
-  confirmM(`مسح الجولة ${i+1}؟`,()=>{
+  confirmM(T("clrQ",i+1),()=>{
     S.rounds[i]=null;S.down=[null,null,null,null];S.sel=-1;
     // keep rounds contiguous: shift later rounds up
     const kept=S.rounds.filter(Boolean);S.rounds=kept.concat(Array(ROUNDS-kept.length).fill(null));
@@ -237,29 +266,29 @@ function clearRound(){
   });
 }
 function newGame(){
-  confirmM("بدء قيم جديد؟ النتائج الحالية بتنمسح.",()=>{
+  confirmM(T("newQ"),()=>{
     const log=S.log;S=fresh(S.players);S.log=log;render();
   });
 }
 function showSetup(){
-  modal(`<h3>أسماء اللاعبين</h3>${S.players.map((p,i)=>`<input id="n${i}" value="${esc(p)}" style="font-size:18px">`).join("")}
-    <div class="btns"><button class="blue" onclick="saveNames()">حفظ</button><button class="ghost" onclick="closeM()">إلغاء</button></div>`);
+  modal(`<h3>${T("names")}</h3>${S.players.map((p,i)=>`<input id="n${i}" value="${esc(p)}" style="font-size:18px">`).join("")}
+    <div class="btns"><button class="blue" onclick="saveNames()">${T("save")}</button><button class="ghost" onclick="closeM()">${T("cancel")}</button></div>`);
 }
 function saveNames(){
   S.players=S.players.map((p,i)=>(document.getElementById("n"+i).value.trim()||p));closeM();render();
 }
 function showLog(){
-  const rows=S.log.length?S.log.map(e=>`<div class="log"><b>🏆 ${e.winners.map(esc).join(" و ")}</b>
-    <small>${e.date} — ${e.players.map((p,i)=>esc(p)+" <bdi dir=ltr>"+fmt(e.totals[i])+"</bdi>").join(" · ")}</small></div>`).join(""):"<p>ما في نتائج للحين</p>";
-  modal(`<h3>سجل الفائزين</h3>${rows}<div class="btns">
-    <button class="blue" onclick="closeM()">إغلاق</button>
-    <button class="ghost" onclick="confirmM('مسح السجل كامل؟',()=>{S.log=[];render()})">مسح السجل</button></div>`);
+  const rows=S.log.length?S.log.map(e=>`<div class="log"><b>🏆 ${e.winners.map(esc).join(T("and"))}</b>
+    <small>${e.date} — ${e.players.map((p,i)=>esc(p)+" <bdi dir=ltr>"+fmt(e.totals[i])+"</bdi>").join(" · ")}</small></div>`).join(""):"<p>"+T("noLog")+"</p>";
+  modal(`<h3>${T("log")}</h3>${rows}<div class="btns">
+    <button class="blue" onclick="closeM()">${T("close")}</button>
+    <button class="ghost" onclick="confirmM(T('clrLogQ'),()=>{S.log=[];render()})">${T("clrLog")}</button></div>`);
 }
 function modal(h){document.getElementById("box").innerHTML=h;document.getElementById("modal").classList.add("show")}
 function closeM(){document.getElementById("modal").classList.remove("show")}
 function focusInp(){setTimeout(()=>{const e=document.getElementById("inp");if(e){e.focus();e.select()}},50)}
 let _cb=null;
-function confirmM(t,cb){_cb=cb;modal(`<h3>${t}</h3><div class="btns"><button class="blue red" onclick="closeM();_cb&&_cb()">نعم</button><button class="ghost" onclick="closeM()">لا</button></div>`)}
+function confirmM(t,cb){_cb=cb;modal(`<h3>${t}</h3><div class="btns"><button class="blue red" onclick="closeM();_cb&&_cb()">${T("yes")}</button><button class="ghost" onclick="closeM()">${T("no")}</button></div>`)}
 document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeM()});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"){const b=document.querySelector("#box .btns .blue");if(b&&document.getElementById("modal").classList.contains("show"))b.click()}});
 // Android back button closes the dialog first
