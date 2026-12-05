@@ -95,14 +95,14 @@ const TYPES=[
   {ar:"تخليصة",en:"Takhleesa",v:100}
 ];
 const L={
-ar:{needT:"المطلوب ليصير الأول (بدون تنزيل)",lead:"الأول",tie:"متعادل على الأول",or:" أو ",noWay:"ما يلحق",anyWin:"أي فوز",newG:"قيم جديد",clr:"مسح الجولة",log:"سجل الفائزين",lang:"EN",downBtn:"نزول / تعديل",down:"نزل",edit:"تعديل",
+ar:{needT:"المطلوب ليصير الأول (بدون تنزيل وتخليصة)",lead:"الأول",tie:"متعادل على الأول",or:" أو ",noWay:"ما يلحق",anyWin:"أي فوز",newG:"قيم جديد",clr:"مسح الجولة",log:"سجل الفائزين",lang:"EN",downBtn:"نزول / تعديل",down:"نزل",edit:"تعديل",
  over:"انتهت اللعبة — اضغط قيم جديد",pickW:"اختر الفائز ثم نوع الهند",winner:"الفائز",pickT:"اختر نوع الهند",ended:"انتهت اللعبة",
  first:"اختر الفائز أولاً",from:"الفوز من وين؟",draw:"من السحبة",fromP:"من",cancel:"إلغاء",done:"تم",downOf:"نزول",
  hand:"اكتب قيمة الورق اللي في يده",save:"حفظ",undown:"إلغاء النزول",round:"جولة",finishFirst:"كمّل الجولة {n} أول",
  redo:"سجّلها من جديد للتعديل",clrQ:"مسح الجولة {n}؟",newQ:"بدء قيم جديد؟ النتائج الحالية بتنمسح.",names:"أسماء اللاعبين",
  noLog:"ما في نتائج للحين",clrLog:"مسح السجل",clrLogQ:"مسح السجل كامل؟",close:"إغلاق",yes:"نعم",no:"لا",and:" و ",
  p:["لاعب ١","لاعب ٢","لاعب ٣","لاعب ٤"]},
-en:{needT:"Needed to reach 1st (no tanzeel)",lead:"1st",tie:"Tied for 1st",or:" or ",noWay:"Can't catch up",anyWin:"Any win",newG:"New game",clr:"Clear round",log:"Winners log",lang:"ع",downBtn:"Down / Edit",down:"Down",edit:"Edit",
+en:{needT:"Needed to reach 1st (no tanzeel or takhleesa)",lead:"1st",tie:"Tied for 1st",or:" or ",noWay:"Can't catch up",anyWin:"Any win",newG:"New game",clr:"Clear round",log:"Winners log",lang:"ع",downBtn:"Down / Edit",down:"Down",edit:"Edit",
  over:"Game over — tap New game",pickW:"Pick the winner, then the hend type",winner:"Winner",pickT:"pick the hend type",ended:"Game over",
  first:"Pick the winner first",from:"Where did the win come from?",draw:"From the draw",fromP:"From",cancel:"Cancel",done:"Done",downOf:"Down:",
  hand:"Enter the value of the cards in hand",save:"Save",undown:"Remove down",round:"Round",finishFirst:"Finish round {n} first",
@@ -191,11 +191,13 @@ function toggleLang(){
 }
 // Minimum wins a player needs to become 1st, assuming nobody lays down and wins come from the draw.
 // Each win of value V moves the player 1.3*V closer to every other player (-0.3V for him, +V for each other).
+// تخليصة (100) and تنزيل are left out of this calculation.
+const NEED_TYPES=[0,1,2,3,4];
 function combos(k){
   const out=[];
   (function rec(start,left,pick){
     if(!left){out.push(pick.slice());return}
-    for(let t=start;t<TYPES.length;t++){pick.push(t);rec(t,left-1,pick);pick.pop()}
+    for(let t=start;t<NEED_TYPES.length;t++){pick.push(NEED_TYPES[t]);rec(t,left-1,pick);pick.pop()}
   })(0,k,[]);
   return out;
 }
