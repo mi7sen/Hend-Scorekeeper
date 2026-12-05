@@ -220,7 +220,7 @@ function comboText(c){
 }
 function renderNeed(){
   const el=document.getElementById("need"),n=played(),left=ROUNDS-n;
-  if(!n||left<=0){el.style.display="none";return}
+  if(!n||left<=0||S.zat){el.style.display="none";return}
   const t=totals(),mn=Math.min(...t),cnt=t.filter(x=>x===mn).length;
   let h=`<h4>${T("needT")}</h4>`;
   S.players.forEach((p,i)=>{
@@ -272,7 +272,7 @@ function undo(){
   try{localStorage.setItem(HKEY,JSON.stringify(H))}catch(e){}
   S=prev;S.log=log;S.lang=lang;S.sel=-1;
   // if the restored game is no longer finished, drop its winners-log entry
-  if(firstEmpty()<ROUNDS)S.log=S.log.filter(e=>e.id!==S.id);else finishSilent();
+  if(!isOver())S.log=S.log.filter(e=>e.id!==S.id);else finishSilent();
   closeM();render();toast(T("undone"));
 }
 function commit(k,p){
@@ -281,18 +281,25 @@ function commit(k,p){
   snap();
   S.rounds[S.cur]={w,v,p,d,s:score(w,v,p,d)};
   S.sel=-1;S.down=[null,null,null,null];
-  S.cur=firstEmpty();
   closeM();
+  if(v===1600)S.zat={w,ri:S.cur};
+  setCurAfterChange();
   if(S.cur>=ROUNDS)finish();
   render();
 }
-function finish(){
+// زات ends the game at once: its winner takes the game whatever the totals.
+function setCurAfterChange(){S.cur=S.zat?ROUNDS:firstEmpty()}
+function gameWinners(){
   const t=totals(),mn=Math.min(...t);
-  const ws=S.players.filter((_,i)=>t[i]===mn);
+  return S.zat?[S.players[S.zat.w]]:S.players.filter((_,i)=>t[i]===mn);
+}
+function isOver(){return !!S.zat||firstEmpty()>=ROUNDS}
+function finish(){
+  const t=totals(),ws=gameWinners();
   const entry={id:S.id,date:new Date().toLocaleDateString(S.lang==="en"?"en-GB":"ar-KW"),players:S.players.slice(),totals:t,winners:ws};
   const j=S.log.findIndex(e=>e.id===S.id);
   if(j>=0)S.log[j]=entry;else S.log.unshift(entry);
-  modal(`<h3>🏆 ${T("winner")}</h3><p style="font-size:24px;color:var(--green);font-weight:700">${ws.map(esc).join(T("and"))}</p>
+  modal(`<h3>🏆 ${T("winner")}${S.zat?" — "+tn(ZAT):""}</h3><p style="font-size:24px;color:var(--green);font-weight:700">${ws.map(esc).join(T("and"))}</p>
     <p>${S.players.map((p,i)=>esc(p)+": <bdi dir=ltr>"+fmt(t[i])+"</bdi>").join("<br>")}</p>
     <button class="blue wide" onclick="closeM()">${T("done")}</button>`);
 }
@@ -333,8 +340,16 @@ function saveRound(){
   const d=E.d.map((x,i)=>(i===E.w||x==null||isNaN(x))?null:x);
   snap();
   S.rounds[E.ri]={w:E.w,v:E.v,p:E.p,d,s:score(E.w,E.v,E.p,d)};
-  if(firstEmpty()>=ROUNDS)finishSilent();
-  E=null;closeM();render();
+  const wasOver=isOver();
+  if(E.v===1600){
+    S.zat={w:E.w,ri:E.ri};
+    for(let i=E.ri+1;i<ROUNDS;i++)S.rounds[i]=null; // rounds after a زات are not played
+  }else if(S.zat&&S.zat.ri===E.ri)S.zat=null;
+  setCurAfterChange();
+  E=null;closeM();
+  if(isOver()){if(wasOver&&S.log.some(e=>e.id===S.id))finishSilent();else finish();}
+  else S.log=S.log.filter(e=>e.id!==S.id);
+  render();
 }
 function editCell(ri,i){
   const r=S.rounds[ri];
@@ -345,14 +360,15 @@ function editCell(ri,i){
 }
 function setCell(ri,i){
   const v=parseFloat(document.getElementById("inp").value);
-  if(!isNaN(v)){snap();S.rounds[ri].s[i]=v;if(firstEmpty()>=ROUNDS)finishSilent();}
+  if(!isNaN(v)){snap();S.rounds[ri].s[i]=v;if(isOver())finishSilent();}
   closeM();render();
 }
 function finishSilent(){
-  const t=totals(),mn=Math.min(...t),j=S.log.findIndex(e=>e.id===S.id);
-  if(j>=0){S.log[j].totals=t;S.log[j].winners=S.players.filter((_,i)=>t[i]===mn)}
+  const t=totals(),j=S.log.findIndex(e=>e.id===S.id);
+  if(j>=0){S.log[j].totals=t;S.log[j].winners=gameWinners()}
 }
 function goRound(i){
+  if(S.zat&&i>S.zat.ri){toast(T("ended"));return}
   if(i>firstEmpty()){toast(T("finishFirst",firstEmpty()+1));return}
   if(i>=ROUNDS)return;
   S.cur=i;S.sel=-1;
@@ -362,12 +378,15 @@ function goRound(i){
   if(r)toast(T("round")+" "+(i+1)+": "+T("redo"));
 }
 function clearRound(){
-  const i=S.cur<ROUNDS?S.cur:ROUNDS-1;
+  const i=S.cur<ROUNDS?S.cur:(S.zat?S.zat.ri:ROUNDS-1);
   confirmM(T("clrQ",i+1),()=>{
     snap();S.rounds[i]=null;S.down=[null,null,null,null];S.sel=-1;
     // keep rounds contiguous: shift later rounds up
     const kept=S.rounds.filter(Boolean);S.rounds=kept.concat(Array(ROUNDS-kept.length).fill(null));
-    S.cur=firstEmpty();render();
+    if(S.zat){if(S.zat.ri===i)S.zat=null;else if(S.zat.ri>i)S.zat.ri--;}
+    setCurAfterChange();
+    if(!isOver())S.log=S.log.filter(e=>e.id!==S.id);
+    render();
   });
 }
 function newGame(){
