@@ -44,6 +44,9 @@ tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
 .need h4{margin:0 0 6px;font-size:15px;color:var(--blue)}
 .need div{padding:5px 0;border-top:1px solid #eee}.need div:first-of-type{border-top:0}
 .need b{display:inline-block;min-width:70px}.need .o{color:#555}.need .x{color:var(--muted)}.need .or{font-style:normal;color:var(--blue);font-weight:700}
+.cnts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.cnt{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:4px 0;font-size:15px;color:#666;direction:ltr}
+.cnt.c1{background:#fff4d6;border-color:#e0b84a;color:#8a6510}.cnt.c2{background:#fde0e0;border-color:var(--red);color:var(--red);font-weight:700}
 .lang{position:fixed;bottom:22px;left:22px;background:#fff;border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:6px 12px;font-size:16px;font-weight:700}
 .foot{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#5a6a8a;font-size:15px;font-weight:600;direction:ltr;letter-spacing:.5px}
 .foot img{width:34px;height:34px;border-radius:8px}
@@ -67,6 +70,7 @@ tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
 </head>
 <body>
 <div class="names" id="names"></div>
+<div class="cnts" id="cnts"></div>
 <table id="grid"></table>
 <div class="rbar" id="rbar"></div>
 <div class="grid4 down-btns" id="downs"></div>
@@ -152,6 +156,10 @@ function render(){
   // names
   document.getElementById("names").innerHTML=S.players.map((p,i)=>
     `<button class="name${S.sel===i?" sel":""}" onclick="pickWinner(${i})">${esc(p)}</button>`).join("");
+  // 0/2 counters (tap: 0 -> 1 -> 2 -> 0)
+  if(!S.cnt)S.cnt=[0,0,0,0];
+  document.getElementById("cnts").innerHTML=S.cnt.map((c,i)=>
+    `<button class="cnt c${c}" onclick="bump(${i})">${c}/2</button>`).join("");
   // grid
   const t=totals(), n=played();
   let h="";
@@ -227,6 +235,7 @@ function renderNeed(){
   });
   el.innerHTML=h;el.style.display="block";
 }
+function bump(i){if(!S.cnt)S.cnt=[0,0,0,0];S.cnt[i]=(S.cnt[i]+1)%3;render()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function hint(t){document.getElementById("hint").textContent=t}
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1600)}
