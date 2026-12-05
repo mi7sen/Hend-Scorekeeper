@@ -40,6 +40,10 @@ tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
 .blue{background:var(--blue);color:#fff;border:0;border-radius:6px;padding:11px 6px;font-size:17px;font-weight:600}
 .wide{display:block;width:92%;margin:12px auto 0}
 .home{position:fixed;bottom:18px;right:22px;width:46px;height:46px;border-radius:12px;border:0;background:none}
+.need{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.need h4{margin:0 0 6px;font-size:15px;color:var(--blue)}
+.need div{padding:5px 0;border-top:1px solid #eee}.need div:first-of-type{border-top:0}
+.need b{display:inline-block;min-width:70px}.need .o{color:#555}.need .x{color:var(--muted)}.need .or{font-style:normal;color:var(--blue);font-weight:700}
 .lang{position:fixed;bottom:22px;left:22px;background:#fff;border:1.5px solid var(--blue);color:var(--blue);border-radius:8px;padding:6px 12px;font-size:16px;font-weight:700}
 .foot{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#5a6a8a;font-size:15px;font-weight:600;direction:ltr;letter-spacing:.5px}
 .foot img{width:34px;height:34px;border-radius:8px}
@@ -73,6 +77,7 @@ tr.tot td{font-size:22px;padding-top:12px;border-bottom:1.5px solid #555}
 </div>
 <button class="blue wide" id="bLog" onclick="showLog()"></button>
 <div class="hint" id="hint"></div>
+<div class="need" id="need" style="display:none"></div>
 <button class="home" onclick="showSetup()" aria-label="settings"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button>
 
 <button class="lang" id="bLang" onclick="toggleLang()"></button>
@@ -90,14 +95,14 @@ const TYPES=[
   {ar:"تخليصة",en:"Takhleesa",v:100}
 ];
 const L={
-ar:{newG:"قيم جديد",clr:"مسح الجولة",log:"سجل الفائزين",lang:"EN",downBtn:"نزول / تعديل",down:"نزل",edit:"تعديل",
+ar:{needT:"المطلوب ليصير الأول (بدون تنزيل)",lead:"الأول",tie:"متعادل على الأول",or:" أو ",noWay:"ما يلحق",anyWin:"أي فوز",newG:"قيم جديد",clr:"مسح الجولة",log:"سجل الفائزين",lang:"EN",downBtn:"نزول / تعديل",down:"نزل",edit:"تعديل",
  over:"انتهت اللعبة — اضغط قيم جديد",pickW:"اختر الفائز ثم نوع الهند",winner:"الفائز",pickT:"اختر نوع الهند",ended:"انتهت اللعبة",
  first:"اختر الفائز أولاً",from:"الفوز من وين؟",draw:"من السحبة",fromP:"من",cancel:"إلغاء",done:"تم",downOf:"نزول",
  hand:"اكتب قيمة الورق اللي في يده",save:"حفظ",undown:"إلغاء النزول",round:"جولة",finishFirst:"كمّل الجولة {n} أول",
  redo:"سجّلها من جديد للتعديل",clrQ:"مسح الجولة {n}؟",newQ:"بدء قيم جديد؟ النتائج الحالية بتنمسح.",names:"أسماء اللاعبين",
  noLog:"ما في نتائج للحين",clrLog:"مسح السجل",clrLogQ:"مسح السجل كامل؟",close:"إغلاق",yes:"نعم",no:"لا",and:" و ",
  p:["لاعب ١","لاعب ٢","لاعب ٣","لاعب ٤"]},
-en:{newG:"New game",clr:"Clear round",log:"Winners log",lang:"ع",downBtn:"Down / Edit",down:"Down",edit:"Edit",
+en:{needT:"Needed to reach 1st (no tanzeel)",lead:"1st",tie:"Tied for 1st",or:" or ",noWay:"Can't catch up",anyWin:"Any win",newG:"New game",clr:"Clear round",log:"Winners log",lang:"ع",downBtn:"Down / Edit",down:"Down",edit:"Edit",
  over:"Game over — tap New game",pickW:"Pick the winner, then the hend type",winner:"Winner",pickT:"pick the hend type",ended:"Game over",
  first:"Pick the winner first",from:"Where did the win come from?",draw:"From the draw",fromP:"From",cancel:"Cancel",done:"Done",downOf:"Down:",
  hand:"Enter the value of the cards in hand",save:"Save",undown:"Remove down",round:"Round",finishFirst:"Finish round {n} first",
@@ -176,12 +181,49 @@ function render(){
   // types
   document.getElementById("types").innerHTML=TYPES.map((t,k)=>
     `<button onclick="pickType(${k})">${tn(k)}<span>(${t.v})</span></button>`).join("");
+  renderNeed();
   hint(S.cur>=ROUNDS?T("over"):(S.sel<0?T("pickW"):T("winner")+": "+S.players[S.sel]+" — "+T("pickT")));
   save();
 }
 function toggleLang(){
   const old=S.lang||"ar",nw=old==="ar"?"en":"ar";
   S.players=S.players.map((p,i)=>p===L[old].p[i]?L[nw].p[i]:p);S.lang=nw;render();
+}
+// Minimum wins a player needs to become 1st, assuming nobody lays down and wins come from the draw.
+// Each win of value V moves the player 1.3*V closer to every other player (-0.3V for him, +V for each other).
+function combos(k){
+  const out=[];
+  (function rec(start,left,pick){
+    if(!left){out.push(pick.slice());return}
+    for(let t=start;t<TYPES.length;t++){pick.push(t);rec(t,left-1,pick);pick.pop()}
+  })(0,k,[]);
+  return out;
+}
+function comboText(c){
+  const cnt={};c.forEach(t=>cnt[t]=(cnt[t]||0)+1);
+  return Object.keys(cnt).sort((a,b)=>TYPES[a].v-TYPES[b].v).map(t=>tn(t)+(cnt[t]>1?" ×"+cnt[t]:"")).join(" + ");
+}
+function renderNeed(){
+  const el=document.getElementById("need"),n=played(),left=ROUNDS-n;
+  if(!n||left<=0){el.style.display="none";return}
+  const t=totals(),mn=Math.min(...t),cnt=t.filter(x=>x===mn).length;
+  let h=`<h4>${T("needT")}</h4>`;
+  S.players.forEach((p,i)=>{
+    let txt;
+    if(t[i]===mn) txt=cnt>1?`<span class="o">${T("tie")} — ${T("anyWin")}</span>`:`<span class="o">🥇 ${T("lead")}</span>`;
+    else{
+      const gap=Math.max(...t.map((x,j)=>j===i?-Infinity:t[i]-x));
+      const opts=[];
+      for(let k=1;k<=Math.min(left,4)&&opts.length<3;k++){
+        let best=null,bs=Infinity;
+        combos(k).forEach(c=>{const sum=c.reduce((a,x)=>a+TYPES[x].v,0);if(1.3*sum>gap&&sum<bs){bs=sum;best=c}});
+        if(best&&!(opts.length&&best.length>1&&bs>=opts[opts.length-1].s))opts.push({c:best,s:bs});
+      }
+      txt=opts.length?`<span class="o">${opts.map(o=>comboText(o.c)).join(`<i class="or">${T("or")}</i>`)}</span>`:`<span class="x">${T("noWay")}</span>`;
+    }
+    h+=`<div><b>${esc(p)}</b> ${txt}</div>`;
+  });
+  el.innerHTML=h;el.style.display="block";
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function hint(t){document.getElementById("hint").textContent=t}
