@@ -139,7 +139,7 @@ ar:{app:"حاسبة الهند",cont:"كمّل القيم",roundOf:"جولة {n}
  downCards:"نزول (قيمة الورق في اليد)",needT:"المطلوب ليصير الأول (قيمة الهند)",more:"أكثر من",lead:"الأول",tie:"متعادل — أي فوز",
  noLog:"ما في قيوم منتهية للحين",delQ:"حذف {n}؟",delGameQ:"حذف هذا القيم من السجل؟",rename:"تعديل الاسم",noPlayers:"ما في لاعبين محفوظين",
  played:"لعب",wins:"فوز",rate:"الفوز٪",avg:"المعدل",zatN:"زات",spec:"خاص",noStats:"ما في قيوم منتهية للحين",
- inProgress:"قيد اللعب",legacy:"(من النسخة القديمة)"},
+ inProgress:"قيد اللعب",resetS:"تصفير الإحصائيات",resetQ:"اختر طريقة التصفير",resetKeep:"تصفير الإحصائيات فقط (السجل يبقى)",resetAll:"حذف كل القيوم المنتهية",resetAllQ:"حذف كل القيوم المنتهية من السجل؟ ما ينفع التراجع.",since:"من تاريخ",legacy:"(من النسخة القديمة)"},
 en:{app:"Hend Calculator",cont:"Continue game",roundOf:"Round {n} of 9",lastGame:"Last game",newG:"New game",log:"Winners log",stats:"Stats",
  players:"Players",theme:"Theme",auto:"Auto",light:"Light",dark:"Dark",langBtn:"عربي",backup:"Backup",restore:"Restore backup",
  restoreQ:"Restore this backup? Current data will be replaced.",restored:"Restored",badFile:"Invalid file",
@@ -152,7 +152,7 @@ en:{app:"Hend Calculator",cont:"Continue game",roundOf:"Round {n} of 9",lastGame
  downCards:"Down (cards left in hand)",needT:"Hend value needed to reach 1st",more:"More than",lead:"1st",tie:"Tied — any win",
  noLog:"No finished games yet",delQ:"Delete {n}?",delGameQ:"Delete this game from the log?",rename:"Rename",noPlayers:"No saved players",
  played:"Played",wins:"Wins",rate:"Win%",avg:"Avg",zatN:"Zat",spec:"Special",noStats:"No finished games yet",
- inProgress:"In progress",legacy:"(from old version)"}};
+ inProgress:"In progress",resetS:"Reset stats",resetQ:"Choose how to reset",resetKeep:"Reset stats only (keep the log)",resetAll:"Delete all finished games",resetAllQ:"Delete all finished games from the log? This cannot be undone.",since:"Since",legacy:"(from old version)"}};
 
 /* ============ storage ============ */
 let DB, G=null, view="home", H=[], pick=[];
@@ -364,6 +364,12 @@ function vLog(){
     :`<div class="empty-msg">${T("noLog")}</div>`;
   return `${topbar(T("log"))}<div class="card">${rows}</div>`;
 }
+function resetStats(){
+  modal(`<h3>${T("resetS")}</h3><p>${T("resetQ")}</p><div class="list">
+    <button class="blue" onclick="DB.statsFrom=new Date().toISOString();closeM();render();toast(T('done'))">${T("resetKeep")}</button>
+    <button class="blue red" onclick="confirmM(T('resetAllQ'),()=>{DB.games=DB.games.filter(g=>!g.done);if(G&&G.done){DB.curId=null;G=null;H=[];saveH()}DB.statsFrom=null;render();toast(T('done'))})">${T("resetAll")}</button>
+    <button class="ghost" onclick="closeM()">${T("cancel")}</button></div>`);
+}
 function openGame(id){
   const g=DB.games.find(x=>x.id===id);if(!g||g.legacy)return;
   if(DB.curId!==id){DB.curId=id;G=g;H=[];saveH()}
@@ -377,7 +383,9 @@ function delGame(id){confirmM(T("delGameQ"),()=>{
 
 /* ---------- stats ---------- */
 function vStats(){
-  const done=DB.games.filter(g=>g.done),M={};
+  // stats count only games finished after the last reset
+  const from=DB.statsFrom||"";
+  const done=DB.games.filter(g=>g.done&&(!from||((g.endDate||"")>=from))),M={};
   done.forEach(g=>{
     const wins=g.winners||[];
     [0,1,2,3].forEach(i=>{
@@ -393,7 +401,9 @@ function vStats(){
   const body=arr.length?`<table class="stbl"><tr><th></th><th>${T("played")}</th><th>${T("wins")}</th><th>${T("rate")}</th><th>${T("avg")}</th><th>${T("zatN")}</th><th>${T("spec")}</th></tr>
     ${arr.map((s,k)=>`<tr><td>${k===0&&s.wins?"🥇 ":""}${esc(s.name)}</td><td>${s.played}</td><td>${s.wins}</td><td>${Math.round(100*s.wins/s.played)}%</td><td>${Math.round(s.sum/s.played)}</td><td>${s.zat}</td><td>${s.spec}</td></tr>`).join("")}</table>`
     :`<div class="empty-msg">${T("noStats")}</div>`;
-  return `${topbar(T("stats"))}<div class="card">${body}</div>`;
+  const since=from?`<p style="text-align:center;color:var(--muted);font-size:13px;margin:8px 0 0">${T("since")} ${dateOf({endDate:from})}</p>`:"";
+  return `${topbar(T("stats"))}<div class="card">${body}</div>${since}
+  <button class="blue big alt" style="margin-top:14px" onclick="resetStats()">🔄 ${T("resetS")}</button>`;
 }
 
 /* ---------- game ---------- */
