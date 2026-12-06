@@ -9,17 +9,17 @@
 html.dark{--bg:#12151c;--card:#1d222c;--line:#39404d;--blue:#4a97f0;--blue2:#1e2a3d;--blue3:#344a6a;--hl:#24395a;--green:#5cc45c;--red:#f06464;--text:#e8eaef;--sub:#b5bac4;--muted:#7d8390;--cur:#2a303b;--rule:#8a909c;--ghost:#3d4a63}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif}
-body{padding:14px 12px 16px;min-height:100vh;user-select:none}
+body{padding:8px 10px 16px;min-height:100vh;user-select:none}
 button{font-family:inherit;color:inherit}
 input{font-family:inherit;background:var(--card);color:var(--text)}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.name{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:11px 2px;font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:7px 2px;font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .name.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
-.cnt{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px 0;font-size:15px;color:var(--muted);direction:ltr}
+.cnt{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:1px 0;font-size:13px;color:var(--muted);direction:ltr}
 .cnt.c1{background:#fff4d6;border-color:#e0b84a;color:#8a6510}.cnt.c2{background:#fde0e0;border-color:var(--red);color:var(--red);font-weight:700}
 html.dark .cnt.c1{background:#3a3220;color:#f0c868}html.dark .cnt.c2{background:#3d2226}
-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px}
-td{direction:ltr;text-align:center;font-size:20px;padding:4px 2px;height:36px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px}
+td{direction:ltr;text-align:center;font-size:19px;padding:1px 2px;height:31px}
 td.win{font-weight:700}
 td.pen{background:var(--hl)}
 td.down{text-decoration:underline dotted var(--muted);text-underline-offset:4px}
@@ -27,34 +27,35 @@ td.empty{color:var(--line);font-size:14px}
 tr.sep td{border-bottom:1.5px dashed var(--rule)}
 tr.cur td{background:var(--cur);font-size:14px;color:var(--sub)}
 tr.cur td:first-child{border-start-start-radius:6px;border-end-start-radius:6px}tr.cur td:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
-tr.tot td{font-size:22px;padding-top:10px;border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)}
+tr.tot td{font-size:21px;padding-top:4px;padding-bottom:3px;border-top:1.5px solid var(--rule);border-bottom:1.5px solid var(--rule)}
 .g{color:var(--green)}.r{color:var(--red)}
-.rbar{display:grid;grid-template-columns:repeat(9,1fr);background:var(--blue2);border:1.5px solid var(--blue3);border-radius:9px;margin-top:12px;overflow:hidden;direction:ltr}
-.rbar button{background:none;border:0;border-left:1px solid var(--blue3);padding:10px 0;font-size:17px;color:var(--text)}
+.rbar{display:grid;grid-template-columns:repeat(9,1fr);background:var(--blue2);border:1.5px solid var(--blue3);border-radius:9px;margin-top:7px;overflow:hidden;direction:ltr}
+.rbar button{background:none;border:0;border-left:1px solid var(--blue3);padding:6px 0;font-size:16px;color:var(--text)}
 .rbar button:first-child{border-left:0}
 .rbar button.on{background:var(--card);border-radius:7px;box-shadow:0 0 0 1.5px var(--blue3)}
 .rbar button.done{color:var(--muted)}
-.down-btns{margin-top:10px}
-.down-btns button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 2px;font-size:14px;color:var(--muted)}
+.down-btns{margin-top:6px}
+.down-btns button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:5px 2px;font-size:13px;color:var(--muted)}
 .down-btns button.has{color:var(--blue);border-color:var(--blue);font-weight:700}
-.types{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
-.types button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 1px;font-size:14px;line-height:1.5;color:var(--text);min-height:78px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.types{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.types button{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:5px 1px;font-size:14px;line-height:1.35;color:var(--text);min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:2px;align-items:center}
 html[lang=en] .types button{font-size:12.5px;word-break:break-word}
-.types button span{font-size:14px;color:var(--sub)}
+.types button span{font-size:13px;color:var(--sub)}
 button:active{opacity:.6}
-.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.row3 .blue{padding:9px 4px;font-size:16px}
 .blue{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 6px;font-size:17px;font-weight:600}
 .blue.alt{background:var(--ghost)}
 .blue:disabled{opacity:.45}
 .wide{display:block;width:100%;margin-top:10px}
-.hint{text-align:center;color:var(--muted);font-size:13px;margin-top:10px;min-height:18px}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin-top:6px;min-height:18px}
 .need{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
 .need h4{margin:0 0 6px;font-size:15px;color:var(--blue)}
 .need div{padding:5px 0;border-top:1px solid var(--line)}.need div:first-of-type{border-top:0}
 .need b{display:inline-block;min-width:80px}.need .o{color:var(--sub)}.need .v{font-weight:700;direction:ltr;unicode-bidi:isolate}
-.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .top h2{margin:0;font-size:19px}
-.ibtn{background:var(--card);border:1.5px solid var(--line);border-radius:10px;width:44px;height:44px;font-size:20px;display:flex;align-items:center;justify-content:center;color:var(--blue)}
+.ibtn{background:var(--card);border:1.5px solid var(--line);border-radius:10px;width:38px;height:38px;font-size:20px;display:flex;align-items:center;justify-content:center;color:var(--blue)}
 .ibtn svg{width:24px;height:24px;fill:var(--blue)}
 .foot{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:15px;font-weight:600;direction:ltr;letter-spacing:.5px;margin-top:22px}
 .foot img{width:34px;height:34px;border-radius:8px}
@@ -256,7 +257,7 @@ function dateOf(g){if(g.dateText)return g.dateText;const d=new Date(g.endDate||g
 const HOME_SVG='<svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>';
 const SHARE_SVG='<svg viewBox="0 0 24 24"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>';
 function topbar(title,right){
-  return `<div class="top"><button class="ibtn" onclick="go('home')" aria-label="home">${HOME_SVG}</button><h2>${title}</h2>${right||'<span style="width:44px"></span>'}</div>`;
+  return `<div class="top"><button class="ibtn" onclick="go('home')" aria-label="home">${HOME_SVG}</button><h2>${title}</h2>${right||'<span style="width:38px"></span>'}</div>`;
 }
 function go(v){view=v;closeM();render();window.scrollTo(0,0)}
 
@@ -400,7 +401,7 @@ function vGame(){
   const t=totals(),n=played();
   let h=topbar(G.done?T("over"):T("roundOf",Math.min(firstEmpty()+1,ROUNDS)),`<button class="ibtn" onclick="shareResult()" aria-label="share">${SHARE_SVG}</button>`);
   h+=`<div class="grid4">${[0,1,2,3].map(i=>`<button class="name${G.sel===i?" sel":""}" onclick="pickWinner(${i})">${esc(gname(G,i))}</button>`).join("")}</div>`;
-  h+=`<div class="grid4" style="margin-top:6px">${G.cnt.map((c,i)=>`<button class="cnt c${c}" onclick="bump(${i})">${c}/2</button>`).join("")}</div>`;
+  h+=`<div class="grid4" style="margin-top:4px">${G.cnt.map((c,i)=>`<button class="cnt c${c}" onclick="bump(${i})">${c}/2</button>`).join("")}</div>`;
   // all 9 rounds are always shown; empty ones fill in as the game goes
   let rows="";
   for(let ri=0;ri<ROUNDS;ri++){
